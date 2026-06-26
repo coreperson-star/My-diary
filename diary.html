@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>나의 다이어리</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Nanum+Pen+Script&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper: #FDF6E3;
+    --ink: #2C2416;
+    --ink-light: #6B5B45;
+    --accent: #C4704A;
+    --accent2: #7BA05B;
+    --line: #E8D8C0;
+    --shadow: rgba(44,36,22,0.12);
+  }
+
+  body {
+    background: #E8D5B0;
+    font-family: 'Caveat', 'Nanum Pen Script', cursive;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(196,112,74,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(123,160,91,0.08) 0%, transparent 60%);
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 10px;
+  }
+  .topbar-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.4);
+  }
+  .topbar-date {
+    font-size: 14px;
+    color: var(--ink-light);
+  }
+
+  /* ── NAV TABS ── */
+  .nav {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    gap: 6px;
+    padding: 0 20px 14px;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 8px 4px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .nav-btn:active { transform: scale(0.96); }
+
+  /* ── CARD ── */
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--paper);
+    border-radius: 18px;
+    border: 2.5px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    padding: 22px 20px;
+    margin: 0 12px 16px;
+    position: relative;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 38px;
+    top: 0; bottom: 0;
+    border-left: 1.5px solid rgba(196,112,74,0.3);
+    border-radius: 0;
+    pointer-events: none;
+  }
+
+  /* ── WRITE VIEW ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .today-label {
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    padding-left: 44px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .mood-row {
+    display: flex;
+    gap: 8px;
+    padding-left: 44px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .mood-btn {
+    padding: 5px 12px;
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    background: transparent;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .mood-btn.selected {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .mood-btn:active { transform: scale(0.9); }
+
+  .diary-input {
+    width: 100%;
+    min-height: 160px;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'Caveat', cursive;
+    font-size: 19px;
+    color: var(--ink);
+    resize: none;
+    line-height: 1.85;
+    padding-left: 50px;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent calc(1.85em - 1px),
+      var(--line) calc(1.85em - 1px),
+      var(--line) 1.85em
+    );
+    background-attachment: local;
+  }
+  .diary-input::placeholder { color: #C4B49A; }
+
+  /* Photo attach */
+  .photo-row {
+    display: flex;
+    gap: 8px;
+    padding-left: 44px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .photo-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    border: 2px solid var(--ink);
+    object-fit: cover;
+    cursor: pointer;
+    position: relative;
+  }
+  .photo-add {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    border: 2px dashed var(--ink-light);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+    color: var(--ink-light);
+    transition: all 0.15s;
+  }
+  .photo-add:active { transform: scale(0.9); }
+  #photo-input { display: none; }
+
+  .photo-wrap {
+    position: relative;
+    display: inline-block;
+  }
+  .photo-del {
+    position: absolute;
+    top: -6px; right: -6px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .save-btn {
+    width: calc(100% - 44px);
+    margin-left: 44px;
+    margin-top: 18px;
+    padding: 13px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 3px 3px 0 var(--accent);
+  }
+  .save-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--accent); }
+
+  /* ── AI ANALYSIS ── */
+  .ai-box {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: rgba(123,160,91,0.1);
+    border: 2px solid var(--accent2);
+    border-radius: 14px;
+  }
+  .ai-box-title {
+    font-size: 13px;
+    color: var(--accent2);
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .ai-box-text {
+    font-size: 17px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .ai-loading {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    font-size: 15px;
+    color: var(--ink-light);
+  }
+  .dot { animation: blink 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+  /* ── LIST VIEW ── */
+  .entry-list { display: flex; flex-direction: column; gap: 12px; }
+  .entry-item {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 14px 16px 14px 20px;
+    box-shadow: 3px 3px 0 var(--shadow);
+    cursor: pointer;
+    transition: transform 0.12s;
+    position: relative;
+  }
+  .entry-item:active { transform: scale(0.98); }
+  .entry-date { font-size: 13px; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+  .entry-preview { font-size: 17px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+  .entry-mood { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 22px; }
+  .entry-photos { display: flex; gap: 4px; margin-top: 8px; }
+  .entry-photos img { width: 40px; height: 40px; border-radius: 6px; border: 1.5px solid var(--line); object-fit: cover; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--ink-light);
+    font-size: 18px;
+    line-height: 1.8;
+  }
+
+  /* ── DETAIL VIEW ── */
+  .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .back-btn {
+    background: none;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .detail-date { font-size: 20px; color: var(--ink); font-weight: 700; }
+  .detail-body {
+    font-size: 19px;
+    color: var(--ink);
+    line-height: 1.85;
+    white-space: pre-wrap;
+    padding-left: 44px;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent calc(1.85em - 1px),
+      var(--line) calc(1.85em - 1px),
+      var(--line) 1.85em
+    );
+    min-height: 80px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .detail-photos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-left: 44px; }
+  .detail-photos img { width: 80px; height: 80px; border-radius: 10px; border: 2px solid var(--ink); object-fit: cover; }
+
+  /* ── BOTTOM HINT ── */
+  .hint {
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-light);
+    padding: 0 0 24px;
+    opacity: 0.7;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 11px 24px;
+    border-radius: 40px;
+    font-size: 16px;
+    font-family: 'Caveat', cursive;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Delete button in detail */
+  .del-entry-btn {
+    background: none;
+    border: 2px solid #C44A4A;
+    border-radius: 10px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    color: #C44A4A;
+    margin-left: auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">✏️ 나의 다이어리</div>
+  <div class="topbar-date" id="today-display"></div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showSection('write')">오늘 쓰기</button>
+  <button class="nav-btn" onclick="showSection('list')">기록 보기</button>
+</div>
+
+<!-- WRITE SECTION -->
+<div class="card section active" id="section-write">
+  <div class="today-label" id="write-date-label">오늘</div>
+
+  <div class="mood-row" id="mood-row">
+    <button class="mood-btn" onclick="selectMood(this,'😊')">😊</button>
+    <button class="mood-btn" onclick="selectMood(this,'😢')">😢</button>
+    <button class="mood-btn" onclick="selectMood(this,'😤')">😤</button>
+    <button class="mood-btn" onclick="selectMood(this,'😴')">😴</button>
+    <button class="mood-btn" onclick="selectMood(this,'🥰')">🥰</button>
+    <button class="mood-btn" onclick="selectMood(this,'😰')">😰</button>
+  </div>
+
+  <textarea class="diary-input" id="diary-input" placeholder="오늘 어떤 하루였어?&#10;&#10;뭐든 적어봐..."></textarea>
+
+  <div class="photo-row" id="photo-row">
+    <button class="photo-add" onclick="document.getElementById('photo-input').click()">📷</button>
+  </div>
+  <input type="file" id="photo-input" accept="image/*" multiple onchange="addPhotos(this)">
+
+  <button class="save-btn" onclick="saveEntry()">저장하기 →</button>
+
+  <div class="ai-box" id="ai-box" style="display:none">
+    <div class="ai-box-title">✨ AI 감정 분석</div>
+    <div class="ai-box-text" id="ai-text">
+      <div class="ai-loading"><span class="dot">●</span><span class="dot">●</span><span class="dot">●</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIST SECTION -->
+<div class="card section" id="section-list">
+  <div class="entry-list" id="entry-list"></div>
+</div>
+
+<!-- DETAIL SECTION -->
+<div class="card section" id="section-detail">
+  <div class="detail-header">
+    <button class="back-btn" onclick="showSection('list')">← 뒤로</button>
+    <div class="detail-date" id="detail-date"></div>
+    <button class="del-entry-btn" id="del-entry-btn">삭제</button>
+  </div>
+  <div style="padding-left:44px; margin-bottom:10px; font-size:22px" id="detail-mood"></div>
+  <div class="detail-body" id="detail-body"></div>
+  <div class="detail-photos" id="detail-photos"></div>
+  <div class="ai-box" id="detail-ai-box" style="margin-top:16px; display:none">
+    <div class="ai-box-title">✨ AI 감정 분석</div>
+    <div class="ai-box-text" id="detail-ai-text"></div>
+  </div>
+</div>
+
+<div class="hint">홈 화면에 추가하면 앱처럼 쓸 수 있어요 📱</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let currentMood = '';
+let currentPhotos = []; // base64 strings
+let entries = JSON.parse(localStorage.getItem('diary_entries') || '[]');
+let currentDetailIdx = null;
+
+// ── INIT ──
+const now = new Date();
+const dateStr = now.toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric', weekday:'short' });
+document.getElementById('today-display').textContent = dateStr;
+document.getElementById('write-date-label').textContent = dateStr;
+
+// ── NAV ──
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  const idx = ['write','list'].indexOf(name);
+  if(idx >= 0) document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  if(name === 'list') renderList();
+  // hide nav for detail
+  document.querySelector('.nav').style.display = name === 'detail' ? 'none' : 'flex';
+}
+
+// ── MOOD ──
+function selectMood(btn, emoji) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  currentMood = emoji;
+}
+
+// ── PHOTOS ──
+function addPhotos(input) {
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      currentPhotos.push(e.target.result);
+      renderPhotoRow();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function renderPhotoRow() {
+  const row = document.getElementById('photo-row');
+  row.innerHTML = '';
+  currentPhotos.forEach((src, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'photo-wrap';
+    const img = document.createElement('img');
+    img.src = src;
+    img.className = 'photo-thumb';
+    const del = document.createElement('button');
+    del.className = 'photo-del';
+    del.textContent = '✕';
+    del.onclick = () => { currentPhotos.splice(i, 1); renderPhotoRow(); };
+    wrap.appendChild(img);
+    wrap.appendChild(del);
+    row.appendChild(wrap);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.className = 'photo-add';
+  addBtn.textContent = '📷';
+  addBtn.onclick = () => document.getElementById('photo-input').click();
+  row.appendChild(addBtn);
+}
+
+// ── SAVE ──
+async function saveEntry() {
+  const text = document.getElementById('diary-input').value.trim();
+  if (!text) { showToast('내용을 먼저 적어줘 ✏️'); return; }
+
+  const entry = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    dateLabel: dateStr,
+    mood: currentMood,
+    text: text,
+    photos: [...currentPhotos],
+    aiAnalysis: ''
+  };
+
+  // show AI box
+  const aiBox = document.getElementById('ai-box');
+  aiBox.style.display = 'block';
+  document.getElementById('ai-text').innerHTML = '<div class="ai-loading"><span class="dot">●</span><span class="dot">●</span><span class="dot">●</span></div>';
+
+  // save first
+  entries.unshift(entry);
+  localStorage.setItem('diary_entries', JSON.stringify(entries));
+  showToast('저장됐어! 🌿');
+
+  // reset form
+  document.getElementById('diary-input').value = '';
+  currentMood = '';
+  currentPhotos = [];
+  renderPhotoRow();
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+
+  // AI call
+  try {
+    const analysis = await getAIAnalysis(text, currentMood || '');
+    entry.aiAnalysis = analysis;
+    entries[0].aiAnalysis = analysis;
+    localStorage.setItem('diary_entries', JSON.stringify(entries));
+    document.getElementById('ai-text').textContent = analysis;
+  } catch(e) {
+    document.getElementById('ai-text').textContent = '분석을 불러오지 못했어 😢';
+  }
+}
+
+// ── AI ANALYSIS ──
+async function getAIAnalysis(text, mood) {
+  const prompt = `다음은 사용자가 오늘 쓴 일기야. 감정을 따뜻하고 공감 넘치게 분석해줘. 2-3문장으로 짧게, 한국어로. 친구처럼 반말로 써줘. 이모지 1-2개 포함.
+
+일기: "${text}"
+${mood ? `선택한 감정: ${mood}` : ''}`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || '분석을 불러오지 못했어 😢';
+}
+
+// ── LIST ──
+function renderList() {
+  const list = document.getElementById('entry-list');
+  if (entries.length === 0) {
+    list.innerHTML = '<div class="empty-state">아직 일기가 없어 ✏️<br>오늘 첫 기록을 남겨봐!</div>';
+    return;
+  }
+  list.innerHTML = '';
+  entries.forEach((e, i) => {
+    const item = document.createElement('div');
+    item.className = 'entry-item';
+    item.onclick = () => showDetail(i);
+    item.innerHTML = `
+      <div class="entry-date">${e.dateLabel}</div>
+      <div class="entry-preview">${e.text}</div>
+      ${e.mood ? `<div class="entry-mood">${e.mood}</div>` : ''}
+      ${e.photos && e.photos.length ? `<div class="entry-photos">${e.photos.slice(0,3).map(p=>`<img src="${p}">`).join('')}</div>` : ''}
+    `;
+    list.appendChild(item);
+  });
+}
+
+// ── DETAIL ──
+function showDetail(idx) {
+  currentDetailIdx = idx;
+  const e = entries[idx];
+  document.getElementById('detail-date').textContent = e.dateLabel;
+  document.getElementById('detail-mood').textContent = e.mood || '';
+  document.getElementById('detail-body').textContent = e.text;
+
+  const photos = document.getElementById('detail-photos');
+  photos.innerHTML = '';
+  (e.photos || []).forEach(src => {
+    const img = document.createElement('img');
+    img.src = src;
+    photos.appendChild(img);
+  });
+
+  const aiBox = document.getElementById('detail-ai-box');
+  if (e.aiAnalysis) {
+    aiBox.style.display = 'block';
+    document.getElementById('detail-ai-text').textContent = e.aiAnalysis;
+  } else {
+    aiBox.style.display = 'none';
+  }
+
+  document.getElementById('del-entry-btn').onclick = () => deleteEntry(idx);
+  showSection('detail');
+}
+
+function deleteEntry(idx) {
+  if (!confirm('이 일기를 삭제할까?')) return;
+  entries.splice(idx, 1);
+  localStorage.setItem('diary_entries', JSON.stringify(entries));
+  showToast('삭제됐어 🗑️');
+  showSection('list');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
